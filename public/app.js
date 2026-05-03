@@ -32,7 +32,12 @@ function loadSampleData() {
 2024-02-06,169.50
 2024-02-07,171.20
 2024-02-08,172.40
-2024-02-09,171.80`;
+2024-02-09,171.80
+2024-02-12,173.50
+2024-02-13,174.20
+2024-02-14,175.80
+2024-02-15,176.50
+2024-02-16,177.30`;
     
     document.getElementById('stockData').value = sampleData;
     showStatus('trainingStatus', 'Sample data loaded successfully!', 'success');
@@ -110,7 +115,7 @@ function visualizeData() {
                     beginAtZero: false,
                     ticks: {
                         callback: function(value) {
-                            return '$' + value.toFixed(2);
+                            return '₹' + value.toFixed(2);
                         }
                     }
                 }
@@ -143,8 +148,9 @@ async function trainModel() {
         });
         
         if (result.success) {
+            const valLossText = result.metrics.valLoss ? `, Val Loss: ${result.metrics.valLoss.toFixed(4)}` : '';
             showStatus('trainingStatus', 
-                `Model trained successfully! Loss: ${result.metrics.loss.toFixed(4)}, MAE: ${result.metrics.mae.toFixed(4)}`, 
+                `✅ Model trained successfully! Loss: ${result.metrics.loss.toFixed(4)}, MAE: ${result.metrics.mae.toFixed(4)}${valLossText}`, 
                 'success');
             document.getElementById('predictBtn').disabled = false;
         } else {
@@ -186,37 +192,69 @@ async function makePrediction() {
 // Display prediction results
 function displayPrediction(result) {
     const resultDiv = document.getElementById('predictionResult');
-    const directionClass = result.prediction === 'UP' ? 'up' : 'down';
-    const arrow = result.prediction === 'UP' ? '↑' : '↓';
+    const directionClass = result.direction === 'UP' ? 'up' : 'down';
+    const arrow = result.direction === 'UP' ? '↑' : '↓';
+    
+    let technicalHtml = '';
+    if (result.technicalIndicators) {
+        technicalHtml = `
+            <div class="technical-indicators">
+                <h4>Technical Indicators</h4>
+                <div class="indicator-grid">
+                    <div class="indicator-item">
+                        <span class="indicator-label">RSI:</span>
+                        <span class="indicator-value">${result.technicalIndicators.rsi}</span>
+                    </div>
+                    <div class="indicator-item">
+                        <span class="indicator-label">SMA(5):</span>
+                        <span class="indicator-value">₹${result.technicalIndicators.sma5}</span>
+                    </div>
+                    <div class="indicator-item">
+                        <span class="indicator-label">SMA(10):</span>
+                        <span class="indicator-value">₹${result.technicalIndicators.sma10}</span>
+                    </div>
+                    <div class="indicator-item">
+                        <span class="indicator-label">Momentum:</span>
+                        <span class="indicator-value">${result.technicalIndicators.momentum}</span>
+                    </div>
+                    <div class="indicator-item">
+                        <span class="indicator-label">Volatility:</span>
+                        <span class="indicator-value">${result.technicalIndicators.volatility}</span>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
     
     resultDiv.innerHTML = `
         <div class="prediction-card">
             <h3>Prediction Result</h3>
             <div class="prediction-direction ${directionClass}">
-                ${arrow} ${result.prediction}
+                ${arrow} ${result.direction}
             </div>
             <div class="prediction-details">
                 <div class="detail-item">
                     <div class="detail-label">Current Price</div>
-                    <div class="detail-value">$${result.currentPrice}</div>
+                    <div class="detail-value">₹${result.currentPrice}</div>
                 </div>
                 <div class="detail-item">
                     <div class="detail-label">Predicted Price</div>
-                    <div class="detail-value">$${result.predictedPrice}</div>
+                    <div class="detail-value">₹${result.predictedPrice}</div>
                 </div>
                 <div class="detail-item">
                     <div class="detail-label">Price Change</div>
-                    <div class="detail-value">$${result.priceChange}</div>
+                    <div class="detail-value ${directionClass}">₹${result.priceChange}</div>
                 </div>
                 <div class="detail-item">
                     <div class="detail-label">Percent Change</div>
-                    <div class="detail-value">${result.percentChange}%</div>
+                    <div class="detail-value ${directionClass}">${result.percentChange}%</div>
                 </div>
                 <div class="detail-item">
                     <div class="detail-label">Confidence</div>
                     <div class="detail-value">${result.confidence}%</div>
                 </div>
             </div>
+            ${technicalHtml}
         </div>
     `;
 }
