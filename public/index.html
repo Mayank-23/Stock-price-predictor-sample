@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Price Prediction</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.11.0"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Stock Price Prediction</h1>
+            <p>AI-powered stock movement prediction using machine learning</p>
+        </header>
+
+        <div class="main-content">
+            <!-- First Row: Data Input and Chart -->
+            <div class="row">
+                <!-- Data Input Section -->
+                <section class="card">
+                    <h2>📊 Stock Data Input</h2>
+                    <div class="input-section">
+                        <label for="stockSymbol">Stock Symbol:</label>
+                        <input type="text" id="stockSymbol" placeholder="e.g., AAPL" value="SAMPLE">
+                        
+                        <label for="stockData">Historical Data (CSV format: date,close):</label>
+                        <textarea id="stockData" rows="10" placeholder="2024-01-01,150.25
+2024-01-02,152.30
+2024-01-03,151.80
+..."></textarea>
+                        
+                        <div class="button-group">
+                            <button onclick="loadSampleData()" class="btn btn-secondary">Load Sample Data</button>
+                            <button onclick="parseAndVisualize()" class="btn btn-primary">Parse & Visualize</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Chart Section -->
+                <section class="card">
+                    <h2>📉 Price History</h2>
+                    <canvas id="priceChart"></canvas>
+                </section>
+            </div>
+
+            <!-- Second Row: Training and Prediction -->
+            <div class="row">
+                <!-- Training Section -->
+                <section class="card">
+                    <h2>🧠 Model Training</h2>
+                    <div class="training-section">
+                        <p>Train the AI model with your historical data to make predictions.</p>
+                        <button onclick="trainModel()" class="btn btn-primary" id="trainBtn">
+                            Train Model
+                        </button>
+                        <div id="trainingStatus" class="status-message"></div>
+                    </div>
+                </section>
+
+                <!-- Prediction Section -->
+                <section class="card">
+                    <h2>🔮 Prediction</h2>
+                    <div class="prediction-section">
+                        <button onclick="makePrediction()" class="btn btn-success" id="predictBtn" disabled>
+                            Predict Next Day
+                        </button>
+                        <div id="predictionResult" class="prediction-result"></div>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <footer>
+            <p>⚠️ Disclaimer: This is for educational purposes only. Not financial advice.</p>
+        </footer>
+    </div>
+
+    <script src="mlModel.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
